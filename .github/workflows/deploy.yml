@@ -37,14 +37,16 @@ jobs:
       - name: Install Linux native bindings
         run: |
           npm install --no-save --include=optional --legacy-peer-deps \
-            @rolldown/binding-linux-x64-gnu \
-            @rollup/rollup-linux-x64-gnu \
-            @oxc-parser/binding-linux-x64-gnu \
-            @oxc-transform/binding-linux-x64-gnu \
-            @img/sharp-linux-x64 \
-            sharp \
-            lightningcss \
-            vite
+            @oxc-parser/binding-linux-x64-gnu@0.143.0
+          mkdir -p node_modules/nuxt-og-image/node_modules/@oxc-parser
+          cp -a node_modules/@oxc-parser/binding-linux-x64-gnu node_modules/nuxt-og-image/node_modules/@oxc-parser/
+          npm install --no-save --include=optional --legacy-peer-deps \
+            @rolldown/binding-linux-x64-gnu@1.2.4 \
+            @rollup/rollup-linux-x64-gnu@4.62.4 \
+            @oxc-parser/binding-linux-x64-gnu@0.141.0 \
+            @oxc-transform/binding-linux-x64-gnu@0.141.0 \
+            @img/sharp-linux-x64@0.35.3 \
+            lightningcss-linux-x64-gnu@1.33.0
 
       - name: Prepare Nuxt
         run: npx nuxt prepare
