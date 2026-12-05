@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ingenium Bright</title>
+    <script>
+      (function () {
+        var path = location.pathname
+        if (path === '/en' || path.indexOf('/en/') === 0) {
+          var next = path.replace(/^\/en/, '') || '/'
+          location.replace(next + location.search + location.hash)
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <p>Page not found. <a href="/">Go to Ingenium Bright</a></p>
+  </body>
+</html>

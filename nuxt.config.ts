@@ -1,7 +1,9 @@
+import { cpSync, existsSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
 import { PORTFOLIO_PROJECT_IDS } from './app/data/projects'
 
 const workRoutesByLocale: Record<string, (id: string) => string> = {
-  en: id => `/en/work/${id}`,
+  en: id => `/work/${id}`,
   fr: id => `/fr/projets/${id}`,
   es: id => `/es/portafolio/${id}`
 }
@@ -85,7 +87,12 @@ gtag('config', 'G-96DW2M52M1');`
   },
   robots: {
     allow: ['/'],
-    sitemap: 'https://www.ingeniumbright.com/sitemap.xml'
+    sitemap: 'https://www.ingeniumbright.com/sitemap_index.xml'
+  },
+
+  routeRules: {
+    '/en': { redirect: { to: '/', statusCode: 301 } },
+    '/en/**': { redirect: { to: '/**', statusCode: 301 } }
   },
   
   i18n: {
@@ -95,17 +102,11 @@ gtag('config', 'G-96DW2M52M1');`
       { code: 'es', iso: 'es', name: 'Español', file: 'es.json' }
     ],
     defaultLocale: 'en',
-    strategy: 'prefix',
+    strategy: 'prefix_except_default',
     lazy: true,
     langDir: 'locales/',
     baseUrl: 'https://www.ingeniumbright.com',
-   /* detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'i18n_redirected',
-      redirectOn: 'root',
-      alwaysRedirect: true,
-      fallbackLocale: 'en'
-    },*/
+    detectBrowserLanguage: false,
     customRoutes: 'config',
     pages: {
       'solutions/index': {
@@ -184,7 +185,19 @@ gtag('config', 'G-96DW2M52M1');`
   nitro: {
     prerender: {
       crawlLinks: true,
-      routes: prerenderWorkRoutes
+      routes: ['/', ...prerenderWorkRoutes]
+    }
+  },
+
+  hooks: {
+    close() {
+      const pub = join(process.cwd(), '.output/public')
+      const sitemapDir = join(pub, 'sitemap.xml')
+      const sitemapIndex = join(pub, 'sitemap_index.xml')
+      if (existsSync(sitemapDir) && existsSync(sitemapIndex)) {
+        rmSync(sitemapDir, { recursive: true, force: true })
+        cpSync(sitemapIndex, join(pub, 'sitemap.xml'))
+      }
     }
   }
 })
